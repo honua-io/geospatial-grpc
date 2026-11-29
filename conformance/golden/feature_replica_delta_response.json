@@ -1,0 +1,1 @@
+{"upserts":[{"id":"9007199254740993","attributes":{"name":{"stringValue":"North inspection"}},"geometry":{"point":{"x":-157.8583,"y":21.3069}}}],"deletedObjectIds":["9007199254740994"],"nextPageToken":"example-continuation","spatialReference":{"wkid":4326}}

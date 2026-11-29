@@ -16,6 +16,12 @@ feature_describe_service_response.json  geospatial.v1.DescribeServiceResponse
 feature_describe_layer_request.json  geospatial.v1.DescribeLayerRequest
 feature_describe_layer_response.json  geospatial.v1.DescribeLayerResponse
 
+# FeatureService — checkpointed replica download.
+feature_replica_delta_request.json     geospatial.v1.DownloadReplicaPageRequest
+feature_replica_continue_request.json  geospatial.v1.DownloadReplicaPageRequest
+feature_replica_delta_response.json    geospatial.v1.DownloadReplicaPageResponse
+feature_replica_complete_response.json geospatial.v1.DownloadReplicaPageResponse
+
 # FeatureService — query and edit workflows.
 feature_query_request.json          geospatial.v1.QueryFeaturesRequest
 feature_query_response.json         geospatial.v1.QueryFeaturesResponse
