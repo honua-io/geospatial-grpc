@@ -75,7 +75,7 @@ message DownloadReplicaPageRequest {
 }
 
 // Upserts are complete visible feature records. Deleted object IDs use the same
-// identity as Feature.object_id. The total number of records is bounded by the
+// identity as Feature.id. The total number of records is bounded by the
 // effective page size; a page may be empty even when a continuation is present.
 message DownloadReplicaPageResponse {
   repeated Feature upserts = 1;
