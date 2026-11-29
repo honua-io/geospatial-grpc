@@ -26,6 +26,9 @@ service FeatureService {
   // QueryFeaturesStream executes a feature query and streams results as pages.
   rpc QueryFeaturesStream(QueryFeaturesRequest) returns (stream FeaturePage);
 
+  // DownloadReplicaPage downloads one page of a feature snapshot or its subsequent changes.
+  rpc DownloadReplicaPage(DownloadReplicaPageRequest) returns (DownloadReplicaPageResponse);
+
   // QueryRelatedRecords returns a bounded page grouped by origin feature identity.
   rpc QueryRelatedRecords(QueryRelatedRecordsRequest) returns (QueryRelatedRecordsResponse);
 
@@ -58,6 +61,30 @@ service FeatureService {
 
   // DeleteAttachment removes one attachment with caller-scoped retry protection.
   rpc DeleteAttachment(DeleteAttachmentRequest) returns (DeleteAttachmentResponse);
+}
+
+// A request begins a snapshot, begins a delta from a committed checkpoint, or
+// continues a snapshot or delta. Tokens are opaque and bound to the layer and
+// caller; clients must send only one of checkpoint and page_token.
+message DownloadReplicaPageRequest {
+  string service_id = 1;
+  int32 layer_id = 2;
+  optional string checkpoint = 3;
+  optional string page_token = 4;
+  int32 page_size = 5; // Zero uses the server default; negative values are invalid.
+}
+
+// Upserts are complete visible feature records. Deleted object IDs use the same
+// identity as Feature.id. The total number of records is bounded by the
+// effective page size; a page may be empty even when a continuation is present.
+message DownloadReplicaPageResponse {
+  repeated Feature upserts = 1;
+  repeated int64 deleted_object_ids = 2;
+  // Only one token is present. Persist it atomically with the page, then use it
+  // to continue the current download or to begin the next one, respectively.
+  optional string next_page_token = 3;
+  optional string checkpoint = 4;
+  SpatialReference spatial_reference = 5;
 }
 
 // DescribeServiceRequest pages through layers accessible to the current caller.
