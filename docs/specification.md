@@ -52,9 +52,32 @@ The `FeatureService` provides CRUD operations for geospatial features. It suppor
 service FeatureService {
   rpc QueryFeatures(QueryFeaturesRequest) returns (QueryFeaturesResponse);
   rpc QueryFeaturesStream(QueryFeaturesRequest) returns (stream FeaturePage);
+  rpc DownloadReplicaPage(DownloadReplicaPageRequest) returns (DownloadReplicaPageResponse);
   rpc ApplyEdits(ApplyEditsRequest) returns (ApplyEditsResponse);
 }
 ```
+
+#### Checkpointed replica downloads
+
+Call `DownloadReplicaPage` with neither token to start a full snapshot of an
+eligible layer. Each page contains complete upserts and object-ID tombstones.
+The response carries either a continuation page token or a terminal checkpoint.
+Send a continuation token on the same layer and as the same caller. Send the
+terminal checkpoint to download the next delta. Passing both tokens is invalid.
+
+Apply a page and save its token in one local transaction. A client can replay
+the same request after an interrupted transaction. Apply upserts and tombstones
+by object ID, and commit a new checkpoint only with the terminal page. For a
+fresh snapshot, build a fresh local baseline so rows removed before the snapshot
+cannot survive from an older baseline. Snapshot pages can overlap concurrent
+edits that subsequently appear in a delta. A delta may repeat an upsert or
+include a tombstone for a row the client never received.
+
+A zero page size selects the server default. The server may set a maximum page
+size and token retention limits. Only the presence of the continuation token
+indicates additional pages. An expired checkpoint or unsupported layer is
+reported as `FAILED_PRECONDITION`. An invalid continuation token or invalid page
+size is reported as `INVALID_ARGUMENT`.
 
 #### ApplyEdits batch semantics
 
