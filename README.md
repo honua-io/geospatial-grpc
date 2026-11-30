@@ -44,8 +44,8 @@ execution-plane service follows a validate / dry-run / execute pattern.
 | `SpecService` | Declarative spec plan/apply workflows with streaming progress |
 | `StyleService` | 2D style catalog: `StyleRef` styles with typed encodings (MapLibre, SLD, GeoServices REST drawing info) |
 | `ElevationService` | Point elevation and geodesic profile sampling |
-| `SceneService` | 3D scene catalog backed by 3D Tiles tilesets and optional terrain |
-| `TileService` | 3D tile delivery by node, or streamed by LOD and extent |
+| `SceneService` | 3D scene catalog with independent serving/content axes and typed HTTP/gRPC `ResolveScene` endpoint resolution |
+| `TileService` | 3D tile delivery by node (`GetTile`) or streamed by LOD and extent (`StreamTiles`), governed by canonical scene resolution policy |
 
 Shared type modules: `common.proto`, `spatial_types.proto` (geometries with
 Z/M support), `execution_types.proto` (plans, steps, jobs, provenance,

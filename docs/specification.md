@@ -1054,3 +1054,71 @@ The additive attachment RPCs use unary requests and responses throughout, so
 browser clients can use gRPC-Web for both small files and resumable large uploads.
 Download grants return short-lived signed URLs. See [native attachments](features/attachments.md)
 for authorization, limits, retries, session recovery and publication semantics.
+
+## 3D scene catalog and resolution
+
+`SceneService` provides typed discovery (`ListScenes`), descriptive metadata
+(`GetScene`), and canonical runtime endpoint resolution (`ResolveScene`).
+
+### Independent catalog axes
+
+`SceneMetadata` and `ResolveSceneResponse` model two independent axes:
+
+- **`serving_format` (`SceneServingFormat`)**: the canonical persisted serving
+  representation registered for the scene (`3d-tiles`, `quantized-mesh`, or
+  `copc`). Compatibility projections such as I3S are never registered as
+  canonical stores on this axis.
+- **`content_kind` (`SceneContentKind`)**: the semantic content kind
+  (`3d-object`, `building`, `point-cloud`, `terrain`, `unclassified`, or
+  `vector-3d`). Legacy records without trustworthy semantic provenance must
+  emit `SCENE_CONTENT_KIND_UNCLASSIFIED` (a non-zero wire value so it
+  serializes explicitly) and must never default to
+  `SCENE_CONTENT_KIND_THREE_D_OBJECT`.
+
+Clients and protocol adapters must not infer one axis from the other.
+
+### Runtime resolution and closed endpoint formats
+
+`ResolveScene` is the sole authority for runtime endpoint and delivery
+transport selection. Each `ResolvedSceneEndpoint` identifies its stable
+`endpoint_id`, closed `endpoint_format` (`SceneEndpointFormat`: `3d-tiles`,
+`i3s`, `quantized-mesh`, or `copc`), `media_type`, `auth` requirement, stable
+`links` (including navigating back to scene metadata), and a discriminated
+`delivery` transport (`oneof delivery`).
+
+`endpoint_format` describes the resolved serving projection at that endpoint;
+advertising an `i3s` endpoint does not imply I3S is the canonical stored
+representation.
+
+### Discriminated delivery transports
+
+- **HTTP delivery (`SceneHttpDelivery`)**: carries a credential-free absolute
+  endpoint `url`. When the HTTP delivery is protected, `access_session`
+  (`SceneAccessSessionAffordance`) carries the credential-free `href` and
+  explicit `method` (for example `POST`). Clients must invoke the returned
+  `POST` affordance against `access_session.href` and must never assume `GET`
+  or synthesize a Honua REST route. Unprotected HTTP deliveries omit
+  `access_session`.
+- **gRPC `TileService` delivery (`SceneGrpcTileDelivery`)**: carries an
+  absolute, credential-free public `target_uri`, explicit `authority`, closed
+  `transport_profile` (`SCENE_GRPC_TRANSPORT_PROFILE_GRPC` or
+  `SCENE_GRPC_TRANSPORT_PROFILE_GRPC_WEB`), `tls_required`, `service_name`
+  (`geospatial.v1.TileService`), resolved `scene_id` binding, and typed
+  operations `get_tile` (`geospatial.v1.TileService/GetTile`, unary) and
+  `stream_tiles` (`geospatial.v1.TileService/StreamTiles`, server-streaming).
+  Clients select the native-gRPC or gRPC-Web host, port, and channel directly
+  from resolution without out-of-band target or service knowledge. gRPC
+  delivery has no `access_session` member.
+
+### Single canonical policy and credential boundaries
+
+The same canonical availability, entitlement, authorization, and evidence
+decision governs every advertised transport. Servers must enforce that policy
+on `TileService.GetTile` and `TileService.StreamTiles` as well as on
+`SceneService.ResolveScene`; clients must never treat direct `TileService`
+knowledge as a selection or authorization bypass.
+
+Protobuf messages, fixtures, logs, and durable scene plans must never carry
+user-info targets, bearer tokens, API keys, cookies, signed URLs,
+access-session results, or expiring grants. For gRPC delivery, authentication
+remains per-call gRPC metadata attached by the host only at invocation time.

@@ -1,0 +1,41 @@
+{
+  "sceneId": "downtown-buildings",
+  "servingFormat": "SCENE_SERVING_FORMAT_THREE_D_TILES",
+  "contentKind": "SCENE_CONTENT_KIND_BUILDING",
+  "endpoints": [
+    {
+      "endpointId": "downtown-buildings:3d-tiles:grpc-web",
+      "endpointFormat": "SCENE_ENDPOINT_FORMAT_THREE_D_TILES",
+      "mediaType": "application/grpc-web",
+      "auth": {},
+      "grpcTile": {
+        "targetUri": "https://web.maps.example.test:8443",
+        "authority": "web.maps.example.test:8443",
+        "transportProfile": "SCENE_GRPC_TRANSPORT_PROFILE_GRPC_WEB",
+        "tlsRequired": true,
+        "serviceName": "geospatial.v1.TileService",
+        "sceneId": "downtown-buildings",
+        "getTile": {
+          "fullMethodName": "geospatial.v1.TileService/GetTile",
+          "callShape": "SCENE_GRPC_CALL_SHAPE_UNARY"
+        },
+        "streamTiles": {
+          "fullMethodName": "geospatial.v1.TileService/StreamTiles",
+          "callShape": "SCENE_GRPC_CALL_SHAPE_SERVER_STREAMING"
+        }
+      }
+    }
+  ],
+  "capabilities": [
+    "3d-tiles"
+  ],
+  "auth": {},
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://maps.example.test/api/scenes/downtown-buildings",
+      "mediaType": "application/json",
+      "title": "Scene metadata"
+    }
+  ]
+}

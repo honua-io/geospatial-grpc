@@ -1,0 +1,53 @@
+{
+  "sceneId": "protected-campus",
+  "servingFormat": "SCENE_SERVING_FORMAT_THREE_D_TILES",
+  "contentKind": "SCENE_CONTENT_KIND_THREE_D_OBJECT",
+  "endpoints": [
+    {
+      "endpointId": "protected-campus:3d-tiles:grpc",
+      "endpointFormat": "SCENE_ENDPOINT_FORMAT_THREE_D_TILES",
+      "mediaType": "application/grpc",
+      "auth": {
+        "requiresAuthentication": true,
+        "schemes": [
+          "Bearer",
+          "ApiKey"
+        ]
+      },
+      "grpcTile": {
+        "targetUri": "https://grpc.maps.example.test:443",
+        "authority": "grpc.maps.example.test:443",
+        "transportProfile": "SCENE_GRPC_TRANSPORT_PROFILE_GRPC",
+        "tlsRequired": true,
+        "serviceName": "geospatial.v1.TileService",
+        "sceneId": "protected-campus",
+        "getTile": {
+          "fullMethodName": "geospatial.v1.TileService/GetTile",
+          "callShape": "SCENE_GRPC_CALL_SHAPE_UNARY"
+        },
+        "streamTiles": {
+          "fullMethodName": "geospatial.v1.TileService/StreamTiles",
+          "callShape": "SCENE_GRPC_CALL_SHAPE_SERVER_STREAMING"
+        }
+      }
+    }
+  ],
+  "capabilities": [
+    "3d-tiles"
+  ],
+  "auth": {
+    "requiresAuthentication": true,
+    "schemes": [
+      "Bearer",
+      "ApiKey"
+    ]
+  },
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://maps.example.test/api/scenes/protected-campus",
+      "mediaType": "application/json",
+      "title": "Scene metadata"
+    }
+  ]
+}

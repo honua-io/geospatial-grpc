@@ -1,0 +1,48 @@
+{
+  "scene": {
+    "sceneId": "downtown-buildings",
+    "title": "Downtown Buildings",
+    "description": "CityGML building footprints.",
+    "tilesetUrl": "https://maps.example.test/scenes/downtown-buildings/tileset.json",
+    "extent": {
+      "extent": {
+        "xmin": -157.87,
+        "ymin": 21.29,
+        "xmax": -157.84,
+        "ymax": 21.32,
+        "spatialReference": {
+          "wkid": 4326,
+          "latestWkid": 4326
+        }
+      },
+      "maxHeight": 180.0
+    },
+    "initialCamera": {
+      "longitude": -157.855,
+      "latitude": 21.305,
+      "height": 1200.0,
+      "pitch": -45.0,
+      "fov": 60.0
+    },
+    "capabilities": [
+      "3d-tiles"
+    ],
+    "servingFormat": "SCENE_SERVING_FORMAT_THREE_D_TILES",
+    "contentKind": "SCENE_CONTENT_KIND_BUILDING",
+    "auth": {},
+    "links": [
+      {
+        "rel": "self",
+        "href": "https://maps.example.test/api/scenes/downtown-buildings",
+        "mediaType": "application/json",
+        "title": "Scene metadata"
+      },
+      {
+        "rel": "resolve",
+        "href": "https://maps.example.test/api/scenes/downtown-buildings/resolve",
+        "mediaType": "application/json",
+        "title": "Scene render endpoint resolution"
+      }
+    ]
+  }
+}

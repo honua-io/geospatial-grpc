@@ -1,0 +1,44 @@
+{
+  "sceneId": "protected-campus",
+  "servingFormat": "SCENE_SERVING_FORMAT_THREE_D_TILES",
+  "contentKind": "SCENE_CONTENT_KIND_THREE_D_OBJECT",
+  "endpoints": [
+    {
+      "endpointId": "protected-campus:3d-tiles:http",
+      "endpointFormat": "SCENE_ENDPOINT_FORMAT_THREE_D_TILES",
+      "mediaType": "application/json",
+      "auth": {
+        "requiresAuthentication": true,
+        "schemes": [
+          "Bearer",
+          "ApiKey"
+        ]
+      },
+      "http": {
+        "url": "https://maps.example.test/scenes/protected-campus/tileset.json",
+        "accessSession": {
+          "href": "https://maps.example.test/scenes/protected-campus/access-envelope",
+          "method": "POST"
+        }
+      }
+    }
+  ],
+  "capabilities": [
+    "3d-tiles"
+  ],
+  "auth": {
+    "requiresAuthentication": true,
+    "schemes": [
+      "Bearer",
+      "ApiKey"
+    ]
+  },
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://maps.example.test/api/scenes/protected-campus",
+      "mediaType": "application/json",
+      "title": "Scene metadata"
+    }
+  ]
+}

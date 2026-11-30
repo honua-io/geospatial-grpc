@@ -21,6 +21,7 @@ This repository owns deterministic, typed protocol contracts. It does not own se
 - Execution-plane services for processes, data publishing pipelines, rendering, app building, deployment, and spec plan/apply workflows.
 - Shared packaging contracts: `MapPackage`, `AppPackage`, and `DeploymentSpec`.
 - Shared execution contracts: plans, steps, jobs, artifacts, provenance, structured errors, and streaming execution responses.
+- 3D scene discovery, canonical endpoint resolution, and tile delivery through `SceneService` (`ListScenes`, `GetScene`, `ResolveScene` with independent `serving_format`/`content_kind` axes and discriminated HTTP or gRPC `TileService` delivery transports), `TileService`, and `ElevationService`. See [3D scene catalog and resolution](../specification.md#3d-scene-catalog-and-resolution).
 - Multi-language generation configs for C#, Go, Java, Python, and TypeScript/JavaScript through Buf.
 - A .NET protocol package project for downstream consumers that should reference a package instead of copying `.proto` files.
 

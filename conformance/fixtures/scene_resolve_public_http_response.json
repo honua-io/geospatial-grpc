@@ -1,0 +1,46 @@
+{
+  "sceneId": "downtown-buildings",
+  "servingFormat": "SCENE_SERVING_FORMAT_THREE_D_TILES",
+  "contentKind": "SCENE_CONTENT_KIND_BUILDING",
+  "endpoints": [
+    {
+      "endpointId": "downtown-buildings:3d-tiles:http",
+      "endpointFormat": "SCENE_ENDPOINT_FORMAT_THREE_D_TILES",
+      "mediaType": "application/json",
+      "auth": {},
+      "links": [
+        {
+          "rel": "scene",
+          "href": "https://maps.example.test/api/scenes/downtown-buildings",
+          "mediaType": "application/json",
+          "title": "Scene metadata"
+        }
+      ],
+      "http": {
+        "url": "https://maps.example.test/scenes/downtown-buildings/tileset.json"
+      }
+    },
+    {
+      "endpointId": "downtown-buildings:i3s:http",
+      "endpointFormat": "SCENE_ENDPOINT_FORMAT_I3S",
+      "mediaType": "application/json",
+      "auth": {},
+      "http": {
+        "url": "https://maps.example.test/i3s/downtown-buildings/SceneServer/layers/0"
+      }
+    }
+  ],
+  "capabilities": [
+    "3d-tiles",
+    "i3s"
+  ],
+  "auth": {},
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://maps.example.test/api/scenes/downtown-buildings",
+      "mediaType": "application/json",
+      "title": "Scene metadata"
+    }
+  ]
+}

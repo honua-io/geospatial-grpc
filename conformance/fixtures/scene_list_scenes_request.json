@@ -1,0 +1,18 @@
+{
+  "extent": {
+    "extent": {
+      "xmin": -157.88,
+      "ymin": 21.28,
+      "xmax": -157.83,
+      "ymax": 21.33,
+      "spatialReference": {
+        "wkid": 4326,
+        "latestWkid": 4326
+      }
+    },
+    "minHeight": 0.0,
+    "maxHeight": 250.0
+  },
+  "pageSize": 25,
+  "pageToken": "scene-page-2"
+}

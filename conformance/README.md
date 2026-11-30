@@ -48,6 +48,8 @@ Canonical fixtures exist for the core workflows of the primary services:
 | `ProcessService`   | Async job: submit, get, result, cancel | `process_submit_job_*`, `process_get_job_*`, `process_get_job_result_*`, `process_cancel_job_*` |
 | `SpecService`      | Plan, apply (server stream), cancel | `spec_plan_*`, `spec_apply_request.json` + `spec_apply_response.N.json`, `spec_cancel_apply_*` |
 | `ElevationService` | Point and profile elevation       | `elevation_get_*`, `elevation_profile_*`              |
+| `SceneService`     | Catalog axes (`3d-tiles/building`, `3d-tiles/point-cloud`, `unclassified`) and `ResolveScene` (HTTP, protected POST access-session, COPC, quantized-mesh, native gRPC and gRPC-Web `TileService` transports) | `scene_list_scenes_*`, `scene_get_scene_*`, `scene_resolve_*` |
+| `TileService`      | Fetch resolved 3D tile payload    | `tile_get_tile_{request,response}.json`               |
 | `WorkspaceService` | Create workspace                  | `workspace_create_{request,response}.json`            |
 
 Each governed workflow also has a negative case: `<name>_invalid_request.json`

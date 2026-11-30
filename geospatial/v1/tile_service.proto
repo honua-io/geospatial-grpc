@@ -14,6 +14,12 @@ import "geospatial/v1/scene_types.proto";
 // the server-streaming idiom used by FeatureService.QueryFeaturesStream and
 // RenderService.ExecuteRenderStream: tiles are emitted as they become ready
 // and the stream completes when the requested set is exhausted.
+//
+// TileService is a runtime delivery transport discovered through
+// SceneService.ResolveScene, not an independent catalog or selection bypass.
+// Servers enforce the same canonical availability, entitlement, authorization,
+// and evidence policy on GetTile and StreamTiles as on ResolveScene; callers
+// attach authentication only as per-call gRPC metadata at invocation time.
 service TileService {
   // GetTile returns a single tile payload for a scene node.
   rpc GetTile(GetTileRequest) returns (GetTileResponse);

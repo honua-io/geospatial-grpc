@@ -1,0 +1,44 @@
+{
+  "sceneId": "lidar-harbor",
+  "servingFormat": "SCENE_SERVING_FORMAT_COPC",
+  "contentKind": "SCENE_CONTENT_KIND_POINT_CLOUD",
+  "endpoints": [
+    {
+      "endpointId": "lidar-harbor:copc:http",
+      "endpointFormat": "SCENE_ENDPOINT_FORMAT_COPC",
+      "mediaType": "application/vnd.laszip+copc",
+      "auth": {
+        "requiresAuthentication": true,
+        "schemes": [
+          "Bearer",
+          "ApiKey"
+        ]
+      },
+      "http": {
+        "url": "https://maps.example.test/scenes/lidar-harbor/copc",
+        "accessSession": {
+          "href": "https://maps.example.test/scenes/lidar-harbor/access-envelope",
+          "method": "POST"
+        }
+      }
+    }
+  ],
+  "capabilities": [
+    "copc"
+  ],
+  "auth": {
+    "requiresAuthentication": true,
+    "schemes": [
+      "Bearer",
+      "ApiKey"
+    ]
+  },
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://maps.example.test/api/scenes/lidar-harbor",
+      "mediaType": "application/json",
+      "title": "Scene metadata"
+    }
+  ]
+}
