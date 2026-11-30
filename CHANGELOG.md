@@ -5,6 +5,14 @@ client packages are recorded here. A single git release tag (`v<version>`)
 identifies the matching NuGet, PyPI, npm, BSR, and `conformance/VERSION`
 coordinates.
 
+## [1.6.0](https://github.com/honua-io/geospatial-grpc/compare/v1.5.1...v1.6.0) (2026-11-30)
+
+
+### Features
+
+* download paged offline replicas from Geo gRPC ([#224](https://github.com/honua-io/geospatial-grpc/issues/224)) ([b22b0f6](https://github.com/honua-io/geospatial-grpc/commit/b22b0f62f0211003b8613dbd5096074162238f25))
+* **scene:** add canonical catalog axes and ResolveScene contract ([#227](https://github.com/honua-io/geospatial-grpc/issues/227)) ([ea9e858](https://github.com/honua-io/geospatial-grpc/commit/ea9e858f5d6f28af58a27e78edd17276a87c3161))
+
 ## [1.5.1](https://github.com/honua-io/geospatial-grpc/compare/v1.5.0...v1.5.1) (2026-11-23)
 
 
