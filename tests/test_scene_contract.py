@@ -52,18 +52,27 @@ def _enum_members(enum_name: str) -> list[str]:
     return re.findall(r"^\s*([A-Z][A-Z0-9_]+)\s*=\s*\d+;", match.group(1), re.MULTILINE)
 
 
-def _walk_values(node: object, keys: list[str], uris: list[str]) -> None:
+def _collect_keys_and_uris(node: object) -> tuple[list[str], list[str]]:
     if isinstance(node, dict):
+        keys: list[str] = []
+        uris: list[str] = []
         for key, value in node.items():
             keys.append(key)
-            _walk_values(value, keys, uris)
-        return
+            child_keys, child_uris = _collect_keys_and_uris(value)
+            keys.extend(child_keys)
+            uris.extend(child_uris)
+        return keys, uris
     if isinstance(node, list):
+        keys = []
+        uris = []
         for item in node:
-            _walk_values(item, keys, uris)
-        return
+            child_keys, child_uris = _collect_keys_and_uris(item)
+            keys.extend(child_keys)
+            uris.extend(child_uris)
+        return keys, uris
     if isinstance(node, str) and ("://" in node):
-        uris.append(node)
+        return [], [node]
+    return [], []
 
 
 def _select_tile_channel(resolution: dict) -> dict:
@@ -177,9 +186,7 @@ class SceneContractTests(unittest.TestCase):
 
     def test_scene_goldens_carry_no_credentials_or_user_info_uris(self) -> None:
         for name in SCENE_GOLDENS:
-            keys: list[str] = []
-            uris: list[str] = []
-            _walk_values(_load_golden(name), keys, uris)
+            keys, uris = _collect_keys_and_uris(_load_golden(name))
             self.assertEqual(set(), FORBIDDEN_CREDENTIAL_KEYS & set(keys), name)
             for uri in uris:
                 parsed = urlsplit(uri)
