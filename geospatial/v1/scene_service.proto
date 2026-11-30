@@ -7,18 +7,132 @@ package geospatial.v1;
 
 import "geospatial/v1/scene_types.proto";
 
-// SceneService provides typed RPC access to 3D scene catalogs and metadata.
+// SceneService provides typed RPC access to 3D scene catalogs, metadata, and
+// runtime endpoint resolution.
 //
-// A scene is a publishable 3D view backed by a 3D Tiles tileset and an optional
-// terrain provider. This service exposes discovery (ListScenes) and metadata
-// retrieval (GetScene); tile payloads are delivered by TileService and terrain
-// sampling by ElevationService.
+// ListScenes and GetScene expose discovery and descriptive metadata using two
+// independent catalog axes: serving_format (canonical stored representation)
+// and content_kind (semantic content kind, including explicit UNCLASSIFIED).
+// ResolveScene is the sole authority for runtime endpoint and transport
+// selection: the same canonical availability, entitlement, authorization, and
+// evidence decision governs every advertised transport, and clients must not
+// treat direct TileService knowledge or synthesized REST URLs as a bypass.
+// Tile payloads are delivered by TileService and terrain sampling by
+// ElevationService.
+//
+// No message in this file carries credentials, user-info URIs, bearer tokens,
+// API keys, cookies, signed URLs, or expiring access-session results. Durable
+// scene plans must remain credential-free; gRPC authentication stays in
+// per-call metadata attached by the host at invocation time.
 service SceneService {
   // ListScenes returns the catalog of available 3D scenes.
   rpc ListScenes(ListScenesRequest) returns (ListScenesResponse);
 
   // GetScene returns the metadata for a single 3D scene.
   rpc GetScene(GetSceneRequest) returns (GetSceneResponse);
+
+  // ResolveScene returns runtime-usable endpoints and typed delivery transports
+  // for a single 3D scene under the canonical availability and authorization
+  // policy.
+  rpc ResolveScene(ResolveSceneRequest) returns (ResolveSceneResponse);
+}
+
+// SceneServingFormat identifies the canonical persisted serving representation
+// registered for a scene in the catalog.
+//
+// This axis is independent of SceneContentKind and distinct from the resolved
+// SceneEndpointFormat returned by ResolveScene. Compatibility projections such
+// as I3S are modeled on SceneEndpointFormat rather than as canonical stores.
+enum SceneServingFormat {
+  SCENE_SERVING_FORMAT_UNSPECIFIED = 0;
+  // OGC 3D Tiles ("3d-tiles").
+  SCENE_SERVING_FORMAT_THREE_D_TILES = 1;
+  // Quantized-mesh terrain ("quantized-mesh").
+  SCENE_SERVING_FORMAT_QUANTIZED_MESH = 2;
+  // Cloud Optimized Point Cloud ("copc").
+  SCENE_SERVING_FORMAT_COPC = 3;
+}
+
+// SceneContentKind identifies the semantic content kind of a scene,
+// independently of its serving format.
+//
+// Legacy records without trustworthy semantic provenance must use
+// SCENE_CONTENT_KIND_UNCLASSIFIED (a non-zero wire value so it serializes
+// explicitly) and must never fall back to SCENE_CONTENT_KIND_THREE_D_OBJECT.
+enum SceneContentKind {
+  SCENE_CONTENT_KIND_UNSPECIFIED = 0;
+  // General 3D object or mesh ("3d-object" / "mesh").
+  SCENE_CONTENT_KIND_THREE_D_OBJECT = 1;
+  // Building or BIM geometry ("building" / "buildings").
+  SCENE_CONTENT_KIND_BUILDING = 2;
+  // Point cloud or LiDAR dataset ("point-cloud").
+  SCENE_CONTENT_KIND_POINT_CLOUD = 3;
+  // Terrain surface ("terrain").
+  SCENE_CONTENT_KIND_TERRAIN = 4;
+  // Explicit migration-safe classification when provenance is unavailable ("unclassified").
+  SCENE_CONTENT_KIND_UNCLASSIFIED = 5;
+  // Extruded or 3D vector features ("vector-3d").
+  SCENE_CONTENT_KIND_VECTOR_3D = 6;
+}
+
+// SceneEndpointFormat enumerates the closed set of resolved serving projection
+// formats advertised by ResolveScene.
+//
+// Endpoint format describes how a resolved endpoint is served, not the
+// canonical stored representation of the scene.
+enum SceneEndpointFormat {
+  SCENE_ENDPOINT_FORMAT_UNSPECIFIED = 0;
+  // OGC 3D Tiles ("3d-tiles").
+  SCENE_ENDPOINT_FORMAT_THREE_D_TILES = 1;
+  // Esri Indexed 3D Scene Layer compatibility projection ("i3s").
+  SCENE_ENDPOINT_FORMAT_I3S = 2;
+  // Quantized-mesh terrain ("quantized-mesh").
+  SCENE_ENDPOINT_FORMAT_QUANTIZED_MESH = 3;
+  // Cloud Optimized Point Cloud ("copc").
+  SCENE_ENDPOINT_FORMAT_COPC = 4;
+}
+
+// SceneGrpcTransportProfile enumerates the closed set of gRPC wire transport
+// profiles advertised for TileService delivery.
+enum SceneGrpcTransportProfile {
+  SCENE_GRPC_TRANSPORT_PROFILE_UNSPECIFIED = 0;
+  // Native HTTP/2 gRPC transport ("grpc").
+  SCENE_GRPC_TRANSPORT_PROFILE_GRPC = 1;
+  // Browser-compatible gRPC-Web transport ("grpc-web").
+  SCENE_GRPC_TRANSPORT_PROFILE_GRPC_WEB = 2;
+}
+
+// SceneGrpcCallShape identifies the RPC streaming shape of an advertised gRPC
+// operation.
+enum SceneGrpcCallShape {
+  SCENE_GRPC_CALL_SHAPE_UNSPECIFIED = 0;
+  // Single request, single response RPC.
+  SCENE_GRPC_CALL_SHAPE_UNARY = 1;
+  // Single request, server-streaming response RPC.
+  SCENE_GRPC_CALL_SHAPE_SERVER_STREAMING = 2;
+}
+
+// SceneAuthRequirement describes whether accessing a scene or endpoint requires
+// authentication and which scheme names are accepted.
+//
+// Carries scheme identifiers only; never embeds credentials or tokens.
+message SceneAuthRequirement {
+  // True when callers must present credentials to access the resource.
+  bool requires_authentication = 1;
+  // Accepted authentication scheme names (for example "Bearer", "ApiKey").
+  repeated string schemes = 2;
+}
+
+// SceneLink represents a stable, credential-free navigational link.
+message SceneLink {
+  // Link relation (for example "self", "resolve").
+  string rel = 1;
+  // Credential-free absolute target URI.
+  string href = 2;
+  // Optional media type of the linked representation (for example "application/json").
+  string media_type = 3;
+  // Optional human-readable link title.
+  string title = 4;
 }
 
 // SceneMetadata describes a single publishable 3D scene.
@@ -47,6 +161,14 @@ message SceneMetadata {
   // Capability flags advertised for the scene (for example "terrain",
   // "point-cloud", "i3dm", "styling").
   repeated string capabilities = 11;
+  // Canonical persisted serving representation registered for the scene.
+  SceneServingFormat serving_format = 12;
+  // Semantic content kind of the scene, independent of serving_format.
+  SceneContentKind content_kind = 13;
+  // Scene-level authentication requirement (never carries credentials).
+  SceneAuthRequirement auth = 14;
+  // Stable navigational links (for example "self" and "resolve").
+  repeated SceneLink links = 15;
 }
 
 // ListScenesRequest specifies optional filtering and pagination for the catalog.
@@ -75,4 +197,119 @@ message GetSceneRequest {
 // GetSceneResponse returns the requested scene metadata.
 message GetSceneResponse {
   SceneMetadata scene = 1;
+}
+
+// ResolveSceneRequest identifies a scene to resolve for runtime consumption.
+message ResolveSceneRequest {
+  // Stable scene identifier.
+  string scene_id = 1;
+}
+
+// ResolveSceneResponse returns the canonical runtime-usable endpoints for a
+// scene together with its catalog axes, auth requirement, and stable links.
+message ResolveSceneResponse {
+  // Stable scene identifier.
+  string scene_id = 1;
+  // Canonical persisted serving representation registered for the scene.
+  SceneServingFormat serving_format = 2;
+  // Semantic content kind of the scene, independent of serving_format.
+  SceneContentKind content_kind = 3;
+  // Runtime-usable resolved endpoints and typed delivery transports.
+  repeated ResolvedSceneEndpoint endpoints = 4;
+  // Capability flags advertised for the resolved scene.
+  repeated string capabilities = 5;
+  // Scene-level authentication requirement (never carries credentials).
+  SceneAuthRequirement auth = 6;
+  // Stable navigational links (including "self" back to scene metadata).
+  repeated SceneLink links = 7;
+}
+
+// ResolvedSceneEndpoint describes a single runtime-usable serving projection
+// and its discriminated delivery transport.
+message ResolvedSceneEndpoint {
+  // Stable identifier for this resolved endpoint within the scene resolution.
+  string endpoint_id = 1;
+  // Closed serving projection format exposed by this endpoint.
+  SceneEndpointFormat endpoint_format = 2;
+  // Media type of the resolved endpoint representation.
+  string media_type = 3;
+  // Endpoint-level authentication requirement (never carries credentials).
+  SceneAuthRequirement auth = 4;
+  // Stable navigational links associated with this endpoint.
+  repeated SceneLink links = 5;
+  // Discriminated delivery transport for consuming this endpoint.
+  oneof delivery {
+    // HTTP asset delivery (credential-free URL plus optional POST
+    // access-session affordance when protected).
+    SceneHttpDelivery http = 6;
+    // gRPC TileService delivery (absolute credential-free target, authority,
+    // transport profile, TLS requirement, scene binding, and operations).
+    // Carries no HTTP access-session member.
+    SceneGrpcTileDelivery grpc_tile = 7;
+  }
+}
+
+// SceneHttpDelivery describes HTTP asset delivery for a resolved endpoint.
+//
+// url must be absolute and credential-free. access_session is populated only
+// when this HTTP delivery requires authentication; clients must invoke the
+// returned HTTP method (POST) against access_session.href and must never
+// assume GET, synthesize a Honua REST route, or embed resulting grants in
+// protobuf messages or durable scene plans.
+message SceneHttpDelivery {
+  // Credential-free absolute endpoint URL.
+  string url = 1;
+  // Credential-free access-session acquisition affordance, present only when
+  // this HTTP delivery is protected.
+  SceneAccessSessionAffordance access_session = 2;
+}
+
+// SceneAccessSessionAffordance identifies the HTTP endpoint and method a host
+// invokes to obtain an ephemeral asset access session for a protected HTTP
+// scene delivery.
+message SceneAccessSessionAffordance {
+  // Credential-free absolute URL for acquiring an ephemeral access session.
+  string href = 1;
+  // Explicit HTTP method to invoke (for example "POST"). Clients must use this
+  // exact method and never assume GET.
+  string method = 2;
+}
+
+// SceneGrpcTileDelivery describes typed gRPC TileService delivery for a
+// resolved scene endpoint.
+//
+// target_uri must be an absolute, credential-free public URI derived from
+// trusted public-endpoint configuration (never an untrusted Host header,
+// internal bind address, or user-info-bearing URI). The host builds a channel
+// from target_uri, authority, transport_profile, and tls_required, then
+// attaches host-owned call credentials as per-call gRPC metadata only at
+// invocation time. This message carries no HTTP access-session member and no
+// credentials.
+message SceneGrpcTileDelivery {
+  // Absolute, credential-free public target URI selecting host and port.
+  string target_uri = 1;
+  // Explicit gRPC authority (host[:port]) for the channel.
+  string authority = 2;
+  // Closed wire transport profile ("grpc" or "grpc-web").
+  SceneGrpcTransportProfile transport_profile = 3;
+  // Whether TLS is required when opening the channel.
+  bool tls_required = 4;
+  // Fully qualified gRPC service name (for example "geospatial.v1.TileService").
+  string service_name = 5;
+  // Resolved stable scene identifier to bind in TileService requests.
+  string scene_id = 6;
+  // Unary tile fetch operation ("geospatial.v1.TileService/GetTile").
+  SceneGrpcOperation get_tile = 7;
+  // Server-streaming tile fetch operation ("geospatial.v1.TileService/StreamTiles").
+  SceneGrpcOperation stream_tiles = 8;
+}
+
+// SceneGrpcOperation describes a callable RPC method on an advertised gRPC
+// service.
+message SceneGrpcOperation {
+  // Fully qualified gRPC method identifier (for example
+  // "geospatial.v1.TileService/GetTile").
+  string full_method_name = 1;
+  // RPC call shape (unary or server-streaming).
+  SceneGrpcCallShape call_shape = 2;
 }

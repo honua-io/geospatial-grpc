@@ -1,0 +1,22 @@
+{
+  "scene": {
+    "sceneId": "legacy-district",
+    "title": "Legacy Hosted District",
+    "description": "Migrated hosted tileset without semantic provenance.",
+    "tilesetUrl": "https://maps.example.test/scenes/legacy-district/tileset.json",
+    "capabilities": [
+      "3d-tiles"
+    ],
+    "servingFormat": "SCENE_SERVING_FORMAT_THREE_D_TILES",
+    "contentKind": "SCENE_CONTENT_KIND_UNCLASSIFIED",
+    "auth": {},
+    "links": [
+      {
+        "rel": "self",
+        "href": "https://maps.example.test/api/scenes/legacy-district",
+        "mediaType": "application/json",
+        "title": "Scene metadata"
+      }
+    ]
+  }
+}

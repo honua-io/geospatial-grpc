@@ -1,0 +1,23 @@
+{
+  "tile": {
+    "node": {
+      "nodeId": "0/0/0",
+      "boundingVolume": {
+        "sphere": {
+          "centerX": -5506800.0,
+          "centerY": -2242900.0,
+          "centerZ": 2301500.0,
+          "radius": 450.0
+        }
+      },
+      "geometricError": 16.0,
+      "lod": 1,
+      "childNodeIds": [
+        "1/0/0",
+        "1/0/1"
+      ]
+    },
+    "contentType": "TILE_CONTENT_TYPE_GLB",
+    "content": "Z2xURg=="
+  }
+}

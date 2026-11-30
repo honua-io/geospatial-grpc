@@ -134,3 +134,22 @@ feature_typed_global_edits_response.json  geospatial.v1.ApplyEditsResponse
 feature_global_query_request.json  geospatial.v1.QueryFeaturesRequest
 feature_typed_global_query_response.json  geospatial.v1.QueryFeaturesResponse
 feature_typed_global_page.json  geospatial.v1.FeaturePage
+
+# SceneService — catalog axes and runtime endpoint resolution (HTTP and gRPC TileService).
+scene_list_scenes_request.json             geospatial.v1.ListScenesRequest
+scene_list_scenes_response.json            geospatial.v1.ListScenesResponse
+scene_get_scene_request.json               geospatial.v1.GetSceneRequest
+scene_get_scene_response.json              geospatial.v1.GetSceneResponse
+scene_get_scene_unclassified_request.json  geospatial.v1.GetSceneRequest
+scene_get_scene_unclassified_response.json geospatial.v1.GetSceneResponse
+scene_resolve_request.json                 geospatial.v1.ResolveSceneRequest
+scene_resolve_public_http_response.json    geospatial.v1.ResolveSceneResponse
+scene_resolve_protected_http_response.json geospatial.v1.ResolveSceneResponse
+scene_resolve_copc_http_response.json      geospatial.v1.ResolveSceneResponse
+scene_resolve_quantized_mesh_response.json geospatial.v1.ResolveSceneResponse
+scene_resolve_grpc_native_response.json    geospatial.v1.ResolveSceneResponse
+scene_resolve_grpc_web_response.json       geospatial.v1.ResolveSceneResponse
+
+# TileService — resolved 3D tile payload retrieval.
+tile_get_tile_request.json                 geospatial.v1.GetTileRequest
+tile_get_tile_response.json                geospatial.v1.GetTileResponse
