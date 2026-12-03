@@ -664,6 +664,7 @@ message AttributeValue {
     string time_value = 11;
     string timestamp_offset_value = 12;
     string decimal_value = 13;
+    string json_value = 14;
   }
 }
 ```
@@ -676,6 +677,7 @@ These additive cases preserve values that cannot be represented by the legacy UT
 | `time_value` / `TIME` | `HH:mm:ss` with optional 1–7 fractional digits; 00:00:00 through 23:59:59.9999999, without a date or zone |
 | `timestamp_offset_value` / `TIMESTAMP_OFFSET` | RFC 3339 date/time with required `Z` or `±HH:mm` offset, optional 1–7 fractional digits; offset within ±14:00, preserving local time, precision and offset |
 | `decimal_value` / `DECIMAL` | Exact text matching `-?(0|[1-9][0-9]*)(\.[0-9]+)?`; no exponent, grouping, plus sign, NaN or infinity; scale and trailing zeros are preserved |
+| `json_value` / `JSON` | Exactly one JSON value (RFC 8259) as UTF-8 text: object, array, string, number, `true`, `false` or `null`. A JSON string is sent quoted (`"text"`), so `"[]"` (a string) and `[]` (an array) stay distinct; the JSON `null` literal is a stored JSON null, unlike `null_value`, which means the attribute itself is null. Text that is not exactly one valid JSON value fails request validation. Servers SHOULD send `JSON` fields with this case |
 
 The legacy `datetime_value` remains UTC epoch milliseconds. Implementations MUST NOT coerce offset timestamps to it or decimals to `double_value`. Missing attributes mean unspecified; `null_value` means explicitly null, subject to schema nullability. Invalid lexical values fail request validation before writes. Numeric precision/range constraints declared by the target storage still apply and must be reported rather than rounded silently. If a storage mapping cannot preserve the declared type semantics, including an offset timestamp's original offset, the server MUST reject the unsupported mapping with `FAILED_PRECONDITION` before writes rather than silently normalizing it.
 

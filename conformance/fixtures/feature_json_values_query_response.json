@@ -1,0 +1,68 @@
+{
+  "objectIdFieldName": "id",
+  "fields": [
+    {
+      "name": "doc",
+      "fieldType": "FIELD_TYPE_JSON",
+      "nullable": true
+    }
+  ],
+  "features": [
+    {
+      "id": "1",
+      "attributes": {
+        "doc": {
+          "jsonValue": "{\"a\":1,\"b\":[true,null]}"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "attributes": {
+        "doc": {
+          "jsonValue": "[]"
+        }
+      }
+    },
+    {
+      "id": "3",
+      "attributes": {
+        "doc": {
+          "jsonValue": "\"[]\""
+        }
+      }
+    },
+    {
+      "id": "4",
+      "attributes": {
+        "doc": {
+          "jsonValue": "1.10"
+        }
+      }
+    },
+    {
+      "id": "5",
+      "attributes": {
+        "doc": {
+          "jsonValue": "false"
+        }
+      }
+    },
+    {
+      "id": "6",
+      "attributes": {
+        "doc": {
+          "jsonValue": "null"
+        }
+      }
+    },
+    {
+      "id": "7",
+      "attributes": {
+        "doc": {
+          "nullValue": "NULL_VALUE"
+        }
+      }
+    }
+  ]
+}
