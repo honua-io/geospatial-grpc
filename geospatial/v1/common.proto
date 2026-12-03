@@ -24,6 +24,7 @@ message AttributeValue {
     string time_value = 11; // Local time: HH:mm:ss[.fffffff], no date or time zone
     string timestamp_offset_value = 12; // RFC 3339 timestamp retaining its UTC offset
     string decimal_value = 13; // Exact base-10 value; never encode through binary floating point
+    string json_value = 14; // One complete JSON value (RFC 8259) as UTF-8 text: object, array, string, number, true, false or null
   }
 }
 

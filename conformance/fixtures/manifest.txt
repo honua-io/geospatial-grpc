@@ -134,6 +134,7 @@ feature_typed_global_edits_response.json  geospatial.v1.ApplyEditsResponse
 feature_global_query_request.json  geospatial.v1.QueryFeaturesRequest
 feature_typed_global_query_response.json  geospatial.v1.QueryFeaturesResponse
 feature_typed_global_page.json  geospatial.v1.FeaturePage
+feature_json_values_query_response.json  geospatial.v1.QueryFeaturesResponse
 
 # SceneService — catalog axes and runtime endpoint resolution (HTTP and gRPC TileService).
 scene_list_scenes_request.json             geospatial.v1.ListScenesRequest
