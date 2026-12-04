@@ -5,6 +5,13 @@ client packages are recorded here. A single git release tag (`v<version>`)
 identifies the matching NuGet, PyPI, npm, BSR, and `conformance/VERSION`
 coordinates.
 
+## [1.7.0](https://github.com/honua-io/geospatial-grpc/compare/v1.6.0...v1.7.0) (2026-12-03)
+
+
+### Features
+
+* **v1:** add a JSON value case to AttributeValue ([#229](https://github.com/honua-io/geospatial-grpc/issues/229)) ([09c0ff1](https://github.com/honua-io/geospatial-grpc/commit/09c0ff197d5775c3c07017507ee0ccd461e6747b))
+
 ## [1.6.0](https://github.com/honua-io/geospatial-grpc/compare/v1.5.1...v1.6.0) (2026-11-30)
 
 
