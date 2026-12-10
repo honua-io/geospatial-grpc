@@ -77,9 +77,11 @@ VALUES (
 INSERT INTO honua.service_layers (service_name, layer_id, layer_order)
 VALUES ('sf-parks', 4701, 1);
 
-INSERT INTO honua.raster_data (layer_id, name, description, raster)
-SELECT 4701, 'sf-dem', 'Synthetic elevation: 10 * column + row metres',
-    ST_SetValues(
+-- Written as an import writes it: the header on raster_data, pixels in raster_blocks.
+SELECT honua.insert_raster_data(
+    p_layer_id => 4701,
+    p_name => 'sf-dem',
+    p_raster => ST_SetValues(
         ST_AddBand(ST_MakeEmptyRaster(17, 13, -122.52, 37.83, 0.01, -0.01, 0, 0, 4326), '32BF'::text, 0, -9999),
         1, 1, 1,
         (SELECT array_agg(cells ORDER BY row_number)
@@ -87,7 +89,8 @@ SELECT 4701, 'sf-dem', 'Synthetic elevation: 10 * column + row metres',
              SELECT row_number, array_agg((10 * column_number + row_number)::double precision ORDER BY column_number) AS cells
              FROM generate_series(1, 13) AS row_number, generate_series(1, 17) AS column_number
              GROUP BY row_number
-         ) AS grid)::double precision[][]);
+         ) AS grid)::double precision[][]),
+    p_description => 'Synthetic elevation: 10 * column + row metres');
 
 SELECT honua.seed_metadata_v2_compat_snapshot();
 
