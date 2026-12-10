@@ -77,9 +77,11 @@ VALUES (
 INSERT INTO honua.service_layers (service_name, layer_id, layer_order)
 VALUES ('sf-parks', 4701, 1);
 
-INSERT INTO honua.raster_data (layer_id, name, description, raster)
-SELECT 4701, 'sf-dem', 'Synthetic elevation: 10 * column + row metres',
-    ST_SetValues(
+-- Servers with raster_blocks store pixels there through insert_raster_data;
+-- older pinned servers keep them in raster_data.raster.
+DO $seed$
+DECLARE
+    dem raster := ST_SetValues(
         ST_AddBand(ST_MakeEmptyRaster(17, 13, -122.52, 37.83, 0.01, -0.01, 0, 0, 4326), '32BF'::text, 0, -9999),
         1, 1, 1,
         (SELECT array_agg(cells ORDER BY row_number)
@@ -88,6 +90,16 @@ SELECT 4701, 'sf-dem', 'Synthetic elevation: 10 * column + row metres',
              FROM generate_series(1, 13) AS row_number, generate_series(1, 17) AS column_number
              GROUP BY row_number
          ) AS grid)::double precision[][]);
+BEGIN
+    IF to_regprocedure('honua.insert_raster_data(integer, text, raster, text, timestamptz, boolean, timestamptz)') IS NOT NULL THEN
+        EXECUTE 'SELECT honua.insert_raster_data(p_layer_id => $1, p_name => $2, p_raster => $3, p_description => $4)'
+            USING 4701, 'sf-dem', dem, 'Synthetic elevation: 10 * column + row metres';
+    ELSE
+        EXECUTE 'INSERT INTO honua.raster_data (layer_id, name, description, raster) VALUES ($1, $2, $3, $4)'
+            USING 4701, 'sf-dem', 'Synthetic elevation: 10 * column + row metres', dem;
+    END IF;
+END
+$seed$;
 
 SELECT honua.seed_metadata_v2_compat_snapshot();
 
