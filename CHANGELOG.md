@@ -5,6 +5,13 @@ client packages are recorded here. A single git release tag (`v<version>`)
 identifies the matching NuGet, PyPI, npm, BSR, and `conformance/VERSION`
 coordinates.
 
+## [1.7.1](https://github.com/honua-io/geospatial-grpc/compare/v1.7.0...v1.7.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **certification:** seed the elevation raster through insert_raster_data ([#233](https://github.com/honua-io/geospatial-grpc/issues/233)) ([3c114e1](https://github.com/honua-io/geospatial-grpc/commit/3c114e12c7e3f310bf2be75fbf11c4dad5b94108))
+
 ## [1.7.0](https://github.com/honua-io/geospatial-grpc/compare/v1.6.0...v1.7.0) (2026-12-03)
 
 
