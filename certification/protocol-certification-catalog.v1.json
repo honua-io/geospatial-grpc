@@ -641,6 +641,14 @@
       "rationale": "3D (I3S, scene and 3D tiles) stays Experimental and opt-in in 2026.1 (docs/2026.1-release-decision-record.md, 'Excluded from GA'). honua-server implements SceneService at every verified commit, but it is not a GA surface; from 2db24e6 it is also mapped only behind the experimental scene.catalog capability flag."
     },
     {
+      "capability_key": "grpc.sceneservice",
+      "operation": "SceneService/ResolveScene",
+      "maturity": "experimental",
+      "owner_issue": "https://github.com/honua-io/geospatial-grpc/issues/88",
+      "target_release": "2026.2",
+      "rationale": "3D (I3S, scene and 3D tiles) stays Experimental and opt-in in 2026.1 (docs/2026.1-release-decision-record.md, 'Excluded from GA'). SceneService/ResolveScene is implemented behind the experimental scene.catalog capability flag and is not a GA surface; it never counts toward GA."
+    },
+    {
       "capability_key": "grpc.styleservice",
       "operation": "StyleService/ListStyles",
       "maturity": "preview",
