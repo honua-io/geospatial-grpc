@@ -22,10 +22,10 @@ SPEC.loader.exec_module(MODULE)
 
 GOVERNED_CLIENT_VERSION = "1.0.3"
 # Scope ruling: only the RPCs honua-server implements are governed cells.
-# The other 66 are excluded_operations.
+# The other 67 are excluded_operations.
 IN_SCOPE_RPCS = 14
 IN_SCOPE_CELLS = 3 * IN_SCOPE_RPCS
-EXCLUDED_RPCS = 66
+EXCLUDED_RPCS = 67
 RELEASE_ROOT = Path(os.environ.get("HONUA_RELEASE_ROOT", "/home/mike/honua-io/honua-release"))
 EVIDENCE_ROOT = Path(os.environ.get("HONUA_EVIDENCE_ROOT", "/home/mike/honua-io/honua-evidence"))
 
@@ -440,7 +440,8 @@ class FragmentTests(unittest.TestCase):
         self.assertEqual(set(), governed & excluded)
         self.assertIn("FeatureService/ApplyEdits", governed)
         for name in ("FormService/SubmitFormData", "WorkspaceService/CreateWorkspace",
-                     "ProcessService/ExecutePlan", "SceneService/GetScene"):
+                     "ProcessService/ExecutePlan", "SceneService/GetScene",
+                     "SceneService/ResolveScene"):
             self.assertIn(name, excluded)
         for operation in catalog["excluded_operations"]:
             self.assertIn(operation["maturity"], {"preview", "experimental"})

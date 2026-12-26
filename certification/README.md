@@ -4,8 +4,8 @@ This producer snapshots the 42-cell gRPC denominator frozen by
 `honua-release` (revision `2026-09-29-complete.15`: 14 RPCs for each
 generated-client lane). The 2026.1 scope ruling
 ([#88](https://github.com/honua-io/geospatial-grpc/issues/88#issuecomment-5896448868),
-honua-release#376) keeps only the RPCs honua-server implements. The other 66 of
-the 80 inventoried RPCs are listed in the catalog's `excluded_operations` with
+honua-release#376) keeps only the RPCs honua-server implements. The other 67 of
+the 81 inventoried RPCs are listed in the catalog's `excluded_operations` with
 maturity, rationale, owner issue and target release. Runners still execute the
 fixtures for excluded operations. The fragment reports those results under
 `excluded_operations` (`counts_toward_ga: false`, and each lane result carries
